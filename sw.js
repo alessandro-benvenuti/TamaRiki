@@ -1,5 +1,5 @@
 const prefix = 'tamariki-' + self.registration.scope + '-'
-const appCache = prefix + 'app-v65'
+const appCache = prefix + 'app-v66'
 const mapsCache = 'tamariki-maps-v1'
 const appFiles = [
   'index.html', 'FONTI.html', 'manifest.webmanifest', 'verticale.css', 'caratteri.js',
