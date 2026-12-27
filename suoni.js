@@ -1,7 +1,7 @@
 // I campioni sono locali. Nessun contesto audio prima di un gesto dell'utente.
 const Suoni=(()=>{
  const labels={tap:'Pulsante',back:'Indietro',cloth:'Vestiti',ding:'Bici',save:'Tappa salvata',wheel:'Ruota libera',arrive:'Arrivo',medal:'Obiettivo',level:'Livello',sparkle:'Paesaggio',error:'Errore'}
- const volumes={tap:.636,back:.42,cloth:.58,ding:.52,save:.44,wheel:.24,arrive:.43,medal:.38,level:.41,sparkle:.42,error:.32}
+ const volumes={tap:.7632,back:.504,cloth:.58,ding:.52,save:.44,wheel:.24,arrive:.43,medal:.38,level:.41,sparkle:.42,error:.32}
  const buffers=new Map(),channels=new Map()
  let ctx,land=null,sceneKey='',timer,riding=false,hidden=false
  const volume=key=>volumePercent(state?.profile[key])/100
