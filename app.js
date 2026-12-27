@@ -84,7 +84,7 @@ function show(i){
   return goalsPage(goalFilter)
  }else{
   render(header+'<button class="card" onclick="backupPage()">Backup e ripristino ›</button><button class="card" onclick="offlineMaps()">Mappe offline ›</button>'+(release?'':'<button class="card" onclick="develop()">Sviluppo ›</button>')+''+Suoni.controls+Musica.controls+mapSources()+'<label class="row card">Nomi di città e paesi in italiano<input id="italianNames" type="checkbox" '+(state.profile.italianNames!==false?'checked':'')+'></label><label class="row card">Riproduci le tappe automaticamente<input id="motion" type="checkbox" '+(state.profile.motion?'checked':'')+'></label><p class="note">Se cancelli i dati del sito perdi il diario.</p>'+
-   '<button class="card resetData">Azzera dati<small>'+(testProfile?'Solo il profilo di prova':'Solo il profilo principale')+'</small></button><p role="status" id="resetStatus"></p>')
+   '<button class="card resetData">Azzera dati<small>'+(testProfile?'Solo il profilo di prova':'Solo il profilo principale')+'</small></button><p role="status" id="resetStatus"></p><footer class="appCredit">App sviluppata da Benvi</footer>')
   page.querySelector('.resetData').onclick=()=>{
    const profile=testProfile?'di prova':'principale'
    if(!confirm('Azzerare il profilo '+profile+'? Perderai tappe, viaggi, trofei, paesaggi sbloccati e preferenze. Non puoi annullare questa operazione.'))return
@@ -187,7 +187,7 @@ function goalsPage(filter='all'){
  const cards=visible.filter(d=>!d.series).map(item=>{
   const hiddenSecret=item.secret&&!item.unlocked
   const icon=item.unlocked?goalIcons.unlocked:hiddenSecret?goalIcons.secret:(goalIcons[item.category]||goalIcons.secret)
-  const title=hiddenSecret&&item.id!=='paris'?'???':item.title
+  const title=hiddenSecret?'???':item.title
   const desc=hiddenSecret&&item.id!=='sixseven'?(item.hint||'Obiettivo segreto'):item.desc
   const showBar=!hiddenSecret&&item.target>1
   const statusText=item.unlocked
