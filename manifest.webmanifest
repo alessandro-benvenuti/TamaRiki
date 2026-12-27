@@ -1,0 +1,15 @@
+{
+  "name": "TamaRiki",
+  "short_name": "TamaRiki",
+  "lang": "it",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#254443",
+  "theme_color": "#254443",
+  "icons": [
+    { "src": "./atlante-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./atlante-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

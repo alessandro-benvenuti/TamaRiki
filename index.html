@@ -1,0 +1,66 @@
+<!doctype html><html lang="it" data-release><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>TamaRiki</title>
+<meta name="theme-color" content="#254443">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TamaRiki">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./atlante-180.png">
+<link rel="icon" href="./atlante-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#254443;color:#33253a;font:16px system-ui}main{background:#fff5da;max-width:430px;margin:auto;height:100vh;height:100dvh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+section{flex:1;overflow:auto;padding:0 18px 20px}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;font-weight:750;min-height:44px}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}header{height:65px}h1,h2,p{margin:0}h1{font:900 25px monospace;letter-spacing:-1px}h2{font-size:20px}small,label{display:block;color:#71554b;font-size:13px;font-weight:650;margin:5px 0}
+.tag{font: bold 12px monospace;background:#ffdd87;padding:6px 9px;border-radius:4px}
+.card,.cta{border:2px solid #392e3c;border-radius:10px;box-shadow:0 3px #392e3c;padding:14px;width:100%;margin-top:16px;background:#fffbea;text-align:left}
+.cta{background:#ffa654;text-align:center;font-size:18px}.stats{margin:19px 0 0;text-align:center;justify-content:space-evenly}.stats b{font:900 21px monospace}
+nav{padding:7px 8px max(10px,env(safe-area-inset-bottom));border-top:2px solid;background:#ffebbe;gap:0}nav button{font-size:12px;width:25%;padding:6px 0}nav svg{display:block;margin:auto auto 4px}nav .on{background:#225652;color:white;border-radius:9px}
+progress{display:block;width:100%;accent-color:#137376;height:15px;margin-top:8px}
+input{max-width:100%;width:100%;border:1px solid #b28455;border-radius:6px;background:#fffdf3;padding:10px}label{flex:1;min-width:0;margin-top:15px}label input{font-size:16px;margin-top:6px}input[type=checkbox]{width:24px;height:24px}
+.note{margin-top:20px;line-height:1.55}.link{color:#17665a;text-decoration:underline}details{line-height:1.55}summary{cursor:pointer;font-weight:bold}
+</style><link rel="stylesheet" href="verticale.css">
+<main><canvas id="landscape" width="130" height="282" aria-label="Riki in sosta sulle colline"></canvas><dialog id="newRide" aria-label="Nuova tappa"></dialog><dialog id="scenes" aria-label="Paesaggi della home"></dialog><section id="page"></section><nav></nav><dialog id="atlas" hidden aria-label="Confronto mappe della Toscana"></dialog></main>
+<script src="caratteri.js"></script>
+<script src="geodati.js"></script><script src="atlante.js"></script><script src="catalogo.js"></script><script src="nomi.js"></script><script src="monumenti.js"></script><script src="percorso.js"></script><script src="europa-dati.js"></script><script src="europa.js"></script><script src="dettagli.js"></script><script src="italia.js"></script><script src="paesaggi.js"></script><script src="toscana.js"></script>
+<script src="sblocchi.js"></script><script src="gpx-stats.js"></script><script src="gpx.js"></script><script src="importa.js"></script><script src="obiettivi.js"></script><script src="backup.js"></script><script src="archivio.js"></script><script src="guardaroba.js"></script><script src="suoni.js"></script><script src="musica.js"></script><script src="app.js"></script><script src="diario.js"></script><script src="itinerari.js"></script><script src="tappa.js"></script>
+<script>
+// Su iPhone in modalità standalone, 100dvh può escludere la barra di stato.
+if(navigator.standalone && /iPhone/.test(navigator.userAgent)){
+ const fitScreen=()=>document.documentElement.style.setProperty('--app-height',Math.max(screen.width,screen.height)+'px')
+ fitScreen()
+ window.addEventListener('pageshow',fitScreen)
+}
+// In iOS due tocchi separati non generano necessariamente gesturestart.
+// Annulla il gesto nativo solo sul secondo tocco vicino, mai dopo uno scroll.
+let lastTap=null,touchOrigin=null
+const captureTouch={capture:true,passive:false}
+function nearTap(a,b,radius){
+ return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)<=radius
+}
+document.addEventListener('touchstart',event=>{
+ touchOrigin=event.touches.length===1?event.touches[0]:null
+ if(!touchOrigin)lastTap=null
+},{capture:true,passive:true})
+document.addEventListener('touchend',event=>{
+ const touch=event.changedTouches[0],now=performance.now()
+ const isTap=touchOrigin&&touch&&!event.touches.length&&nearTap(touchOrigin,touch,10)
+ touchOrigin=null
+ if(!isTap){lastTap=null;return}
+ const repeated=lastTap&&now-lastTap.time<=350&&nearTap(lastTap,touch,35)
+ lastTap={time:now,clientX:touch.clientX,clientY:touch.clientY}
+ // I controlli usano touch-action:manipulation e accettano pressioni rapide.
+ if(repeated&&!event.target.closest('button,input,select,textarea,a,summary,label'))event.preventDefault()
+},captureTouch)
+document.addEventListener('touchcancel',()=>{lastTap=touchOrigin=null},true)
+document.addEventListener('dblclick',event=>event.preventDefault(),true)
+document.addEventListener('gesturestart',event=>event.preventDefault(),{passive:false})
+document.addEventListener('touchmove',event=>{
+ if(event.touches.length>1)event.preventDefault()
+ if(touchOrigin&&!nearTap(touchOrigin,event.touches[0],10))lastTap=touchOrigin=null
+},{passive:false})
+startApp()
+if(window.isSecureContext && location.protocol!=='file:' && 'serviceWorker' in navigator){
+ navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('TamaRiki offline',error))
+}
+</script></html>
