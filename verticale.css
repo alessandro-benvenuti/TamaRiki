@@ -1,4 +1,4 @@
-main{--gap:clamp(10px,4vw,18px);--bottom:max(18px,env(safe-area-inset-bottom));position:relative}
+main{--gap:clamp(10px,4vw,18px);--bottom:max(28px,calc(env(safe-area-inset-bottom) + 8px));position:relative}
 main.home{background:#75c9e2 url(Verticale.png) center 63% /cover no-repeat;image-rendering:pixelated}
 .home section{display:flex;flex-direction:column;justify-content:space-between;padding:10px var(--gap) 0;overflow:visible}
 .home header{height:50px}
@@ -69,7 +69,7 @@ form label{margin-top:10px}
 form input{padding:8px 10px;margin-top:4px}
 @media (display-mode:standalone){
  body{overscroll-behavior:none}
- main{--bottom:calc(env(safe-area-inset-bottom) + 12px)}
+ main{--bottom:max(28px,calc(env(safe-area-inset-bottom) + 12px))}
  @media (orientation:portrait){
   main{height:var(--app-height,100vh)}
   /* Mantieni il bordo inferiore della siepe, mostrando più cielo in alto. */
@@ -152,8 +152,6 @@ main.dark,.world{background:#30243c;color:#fff2c9}
 .editor header{gap:10px}
 .testing nav:before{content:'PROVA';position:absolute;top:3px;left:50%;transform:translateX(-50%);background:#8c2f3c;color:white;font-size:12px;line-height:14px;padding:0 4px;z-index:1;pointer-events:none}
 @media(max-height:750px){
- .dark nav button{height:48px}
- .dark nav img{width:36px;height:36px}
  .mapPage{padding-top:4px}
  .mapPage .world header{height:50px}
  .mapPage .world .caption{min-height:32px}
@@ -390,9 +388,8 @@ main .level.back{width:44px;min-width:44px;height:44px;padding:0;place-items:cen
 .volume button:disabled{opacity:.42}
 @media(max-width:365px){.volume{grid-template-columns:44px 1fr 44px;padding:10px 0 15px}.volume>span{grid-column:1/-1;text-align:center}}
 .volume i{width:18px;height:5px;background:currentColor}
-.geoLegend{position:relative;align-self:center;background:#fff5da;color:#392437;font:11px/16px system-ui;padding:0 5px;text-decoration:none}
-main:has(.geoLegend:not([hidden])) nav{padding-bottom:14px}
-.geoLegend:not([hidden]){margin-bottom:env(safe-area-inset-bottom)}
+/* Il credito occupa lo spazio sotto l’ombra, senza spostare la navigazione. */
+.geoLegend{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--bottom) - 25px);white-space:nowrap;background:#fff5da;color:#392437;font:11px/13px system-ui;padding:0 5px;text-decoration:none}
 
 .portraitGuard{background:#ffdf92;color:#392437;border:4px solid #392437;padding:20px;box-shadow:0 6px #bf6b40}
 .portraitGuard::backdrop{background:#254443}
