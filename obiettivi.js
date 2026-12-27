@@ -63,7 +63,7 @@ const Obiettivi=(()=>{
   ['duo','Duolingo può aspettare','Arriva tra le 23:55 e le 23:59.','Il gufo sta perdendo la pazienza.',m=>m.duo],
   ['italia','Giro d’Italia','Pedala in tutte le 20 regioni italiane.','Dalle Alpi alle isole.',m=>m.italianRegionCount>=20],
   ['anello','Punto e a capo','Torna alla partenza dopo almeno 100 km in una tappa.','Un lungo giro per tornare a casa.',m=>m.loop],
-  ['paris','vienimi a trovare','Parti dall’Italia e arriva a Parigi in un viaggio.','Il traguardo è sugli Champs-Élysées.',m=>m.paris],
+  ['paris','vienimi a trovare','Parti dall’Italia e arriva a Parigi in un viaggio.','Vienimi a trovare',m=>m.paris],
   ['birthday','Buon compleanno, Riki!','Pedala l’11 novembre.','Undici e undici.',m=>m.birthday],
   ['panorama','Cartoline','Sblocca tutti gli otto paesaggi.','Una casa per ogni panorama.',m=>m.unlockedScenes>=8]
  ])register({id,title,desc,hint,category:'segreti',secret:true,xp:30,progress:m=>Number(check(m))})

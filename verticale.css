@@ -273,6 +273,7 @@ main:has(.mapPage,.replay){overflow:hidden}
 #scenes h2[tabindex="-1"]{outline:none}
 
 .resetData{color:#922f29;border-color:#922f29;background:#fff0d6}
+.appCredit{text-align:center;font-size:17px;color:#684739;margin:24px 0 6px}
 #resetStatus{margin-top:12px;color:#186657;font-size:17px}
 
 #newRide{width:min(90%,375px);max-height:80dvh;background:#fff5da;color:#392437;border:3px solid #392437;box-shadow:0 6px #392437;padding:10px 16px 18px}
