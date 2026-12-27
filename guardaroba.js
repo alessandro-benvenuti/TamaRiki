@@ -36,7 +36,7 @@ const wardrobeSlots={
   ['Pellegrina',1],['Langhe',2],['Randagia',3],['Stambecco',4],
   ['Saetta',5],['Costa Azzurra',6],['Giramondo',7],['Officina',8],
   ['Campionessa',9],['Geppetto',10],['Meccanica razionale',11],
-  ['Via ferrata',12],['Senza prenotazione',13],['Graziella',7]
+  ['Via ferrata',12],['Senza prenotazione',13],['Graziella',13]
  ]]
 }
 function cleanOutfit(value,level=outfits.length){
@@ -49,7 +49,11 @@ function cleanOutfit(value,level=outfits.length){
  }
  return result
 }
-function wornOutfit(profile){return cleanOutfit(profile.devOutfit??profile.outfit)}
+function wornOutfit(profile){
+ if(profile.devOutfit!=null)return cleanOutfit(profile.devOutfit)
+ // Anche la bici già equipaggiata in un vecchio salvataggio rispetta il livello.
+ return cleanOutfit(profile.outfit,Obiettivi.rank({profile}).level)
+}
 function unlockLabel(level){
  return Object.entries(wardrobeSlots).flatMap(([slot,[,items]])=>
   items.filter(([,required])=>required===level).map(([name])=>slot==='bike'?'Bici '+name:name)
