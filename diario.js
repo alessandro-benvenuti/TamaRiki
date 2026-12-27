@@ -160,8 +160,9 @@ function replay(rides,backToList,fresh=[]){
    if(active&&res.loaded.length)layout()
   })
   const ms=replayMs(ride)
-  const animate=ms>0&&!tiny&&!reduced()
-  let started,last=-Infinity,done=false
+  const animate=ms>0&&!tiny
+  const duration=Math.max(ms,1500)
+  let previous,elapsed=0,last=-Infinity,done=false,paused=false
   function paint(f,elapsed){
    fraction=f;time=elapsed
    renderFrame(f,elapsed)
@@ -185,14 +186,21 @@ function replay(rides,backToList,fresh=[]){
   skip.innerHTML=pixelText('Salta');skip.onclick=finish
   function tick(now){
    if(done||!active)return
-   started??=now
-   const elapsed=now-started
-   if(elapsed>=ms){finish();return}
-   if(now-last>=Math.min(72,ms/24)){paint(elapsed/ms,elapsed);last=now}
+   if(document.hidden||portraitGuard.open){
+    if(!paused)Suoni.wheel(false)
+    paused=true;previous=undefined
+    frame=requestAnimationFrame(tick);return
+   }
+   if(paused){paused=false;Suoni.wheel(true)}
+   // Il caricamento della carta e il ritorno in primo piano non consumano la tappa.
+   elapsed+=Math.min(100,now-(previous??now))
+   previous=now
+   if(elapsed>=duration){finish();return}
+   if(elapsed-last>=Math.min(72,duration/24)){paint(elapsed/duration,elapsed);last=elapsed}
    frame=requestAnimationFrame(tick)
   }
   function start(){
-   if(!active)return
+   if(!active||done)return
    if(animate){Suoni.wheel(true);frame=requestAnimationFrame(tick)}
    else finish()
   }

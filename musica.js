@@ -70,8 +70,9 @@ const Musica=(()=>{
   if(failed&&navigator.onLine)retry()
   play()
  }
- document.addEventListener('click',gesture)
- document.addEventListener('keydown',gesture)
+ document.addEventListener('touchend',gesture,{capture:true,passive:true})
+ document.addEventListener('click',gesture,true)
+ document.addEventListener('keydown',gesture,true)
  document.addEventListener('visibilitychange',sync)
  window.addEventListener('pagehide',()=>player.pause())
  window.addEventListener('pageshow',sync)

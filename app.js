@@ -29,7 +29,7 @@ function begin(tab,cls=''){
    credit.textContent='© EuroGeographics per i confini amministrativi'
    main.append(credit)
   }
-  credit.hidden=tab!==0&&tab!==1
+  credit.hidden=cls!=='mapPage'&&cls!=='replay'
  }
  main.classList.toggle('dark',cls==='mapPage'||cls==='replay')
  page.className=cls;page.replaceChildren();page.scrollTop=0
@@ -144,7 +144,7 @@ function medalCard(group,items){
  return '<article class="card goalCard'+(complete?' unlocked':'')+'" data-goal="'+group.id+'" data-cat="'+next.category+'">'+
   '<div class="goalIcon">'+badge(group.id,tier)+'</div><div class="goalBody"><div class="row"><b>'+next.title+'</b><b>'+tier+'/'+levels.length+'</b></div><p>'+next.desc+'</p>'+
   '<progress max="'+next.target+'" value="'+next.current+'"></progress><small class="goalMeta">'+(complete?'Completato':next.progressText+' · +'+next.xp+' XP')+'</small>'+
-  '<details><summary><span>Traguardi</span></summary>'+rows+(hint?'<small>'+hint+'</small>':'')+'</details></div></article>'
+  '<details'+(group.id==='scalatore'?' open':'')+'><summary><span>Traguardi</span></summary>'+rows+(hint?'<small>'+hint+'</small>':'')+'</details></div></article>'
 }
 let noticeTimer,notice
 function rewardNotice(before){
@@ -187,8 +187,8 @@ function goalsPage(filter='all'){
  const cards=visible.filter(d=>!d.series).map(item=>{
   const hiddenSecret=item.secret&&!item.unlocked
   const icon=item.unlocked?goalIcons.unlocked:hiddenSecret?goalIcons.secret:(goalIcons[item.category]||goalIcons.secret)
-  const title=hiddenSecret?'???':item.title
-  const desc=hiddenSecret?(item.hint||'Obiettivo segreto'):item.desc
+  const title=hiddenSecret&&item.id!=='paris'?'???':item.title
+  const desc=hiddenSecret&&item.id!=='sixseven'?(item.hint||'Obiettivo segreto'):item.desc
   const showBar=!hiddenSecret&&item.target>1
   const statusText=item.unlocked
    ?'Sbloccato'+(item.unlockedAt?' · '+dateIt(item.unlockedAt):'')+(item.target>1?' · '+item.progressText:'')
@@ -439,6 +439,24 @@ function switchProfile(){
  location.hash=testProfile?'':'prova'
  location.reload()
 }
+// Il dialogo conserva la schermata e i dati inseriti anche senza blocco nativo.
+const portraitGuard=document.createElement('dialog')
+portraitGuard.className='portraitGuard'
+portraitGuard.innerHTML=pixelText('Ruota il telefono',2)
+portraitGuard.oncancel=e=>e.preventDefault()
+document.body.append(portraitGuard)
+function checkPortrait(){
+ const phone=matchMedia('(pointer: coarse) and (max-height: 540px) and (orientation: landscape)').matches
+ const landscape=screen.orientation?.type?.startsWith('landscape')??
+  (typeof window.orientation==='number'?Math.abs(window.orientation)===90:true)
+ if(phone&&landscape){
+  if(!portraitGuard.open)portraitGuard.showModal()
+ }else if(portraitGuard.open)portraitGuard.close()
+}
+window.addEventListener('resize',checkPortrait)
+window.addEventListener('pageshow',checkPortrait)
+screen.orientation?.addEventListener?.('change',checkPortrait)
+checkPortrait()
 async function startApp(){
  try{
   const [opened,italy]=await Promise.all([Archivio.open(testProfile),Atlas.ensurePack('it'),Atlas.indexCachedPlaces()])
