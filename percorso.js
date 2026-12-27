@@ -154,7 +154,7 @@ function renderLeg(canvas,ride,cam,track=buildTrack(ride.segments)){
  return (fraction,elapsed)=>{
   const cursor=track.at(fraction)
   const point=fraction===1?ride.to.coords:cursor.point
-  const [x,y]=worldPoint(point),follow=.16*Math.sin(Math.PI*fraction)
+  const [x,y]=worldPoint(point),follow=typeof reduced==="function"&&reduced()?0:.16*Math.sin(Math.PI*fraction)
   const frame={...cam,x:cam.x+(x-cam.x)*follow,y:cam.y+(y-cam.y)*follow}
   const view=atlasProjection(frame,canvas.width,canvas.height)
   const bg=atlasProjection(cam,terrain.width,terrain.height)

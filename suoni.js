@@ -187,8 +187,6 @@ const Suoni=(()=>{
       if(!enabled(key))stop(channel)
       else if(voice.gain)voice.gain.gain.setTargetAtTime(voice.base*volume(key),ctx.currentTime,.015)
      }
-     if(key==='effects')fx('tap')
-     else if(enabled(key))sound('detail','gull',.16)
     }
    }
   }

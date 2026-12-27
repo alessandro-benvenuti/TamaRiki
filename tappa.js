@@ -202,7 +202,7 @@ function saveRide(ride,existing,returnTo,watch=false){
    api.save(ride)
   },()=>{
    if(!existing)Suoni.fx('save')
-   if(watch||!existing&&state.profile.motion&&!reduced())return replay([ride],returnTo||(()=>diary(1)),fresh)
+   if(watch||!existing&&state.profile.motion!==false)return replay([ride],returnTo||(()=>diary(1)),fresh)
    else if(existing)rideDetail(ride,cancel)
    else if(returnTo)returnTo()
    else mapPage()

@@ -306,7 +306,7 @@ const riki=new Image(),bike=new Image()
 riki.src='Riki.png';bike.src='Bici.png'
 const main=document.querySelector('main'),dev=document.createElement('div')
 dev.id='dev';dev.hidden=true
-let place=0,S=-1,H=-1,moving=!matchMedia('(prefers-reduced-motion: reduce)').matches
+let place=0,S=-1,H=-1,moving=true
 let active=false,clock=0,timer,previous=0
 function actual(){
  const d=new Date(),month=d.getMonth()
@@ -321,7 +321,7 @@ function redraw(){
  if(!active||document.hidden)return
  const now=performance.now()
  const dt=previous?Math.min(.2,(now-previous)/1000):0
- if(moving)clock+=dt
+ if(moving)clock+=dt*(reduced()?.6:1)
  previous=now
  const [s,h]=actual()
  if(typeof Musica!=='undefined'&&main.dataset.light!==String(h))Musica.light(h)
@@ -338,6 +338,7 @@ function redraw(){
 }
 riki.onload=bike.onload=redraw
 document.addEventListener('visibilitychange',redraw)
+window.addEventListener('pageshow',redraw)
 function sceneOn(home){
  active=home
  previous=0
@@ -345,7 +346,7 @@ function sceneOn(home){
   place=homeIndex(state.profile)
   stage.setAttribute('aria-label','Riki · '+landscapes[place])
   S=H=-1
-  moving=!reduced()
+  moving=true
  }
  redraw()
 }
@@ -354,7 +355,7 @@ function develop(){
  render(heading('Sviluppo'),()=>show(3))
  page.append(dev)
  dev.hidden=false
- place=homeIndex(state.profile);S=H=-1;moving=!reduced()
+ place=homeIndex(state.profile);S=H=-1;moving=true
  drawControls()
  active=true
  redraw()
