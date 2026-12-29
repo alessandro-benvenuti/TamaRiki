@@ -107,6 +107,7 @@ const Backup=(()=>{
   if(r.recordedStart==null||typeof r.recordedStart==='number'&&Number.isFinite(r.recordedStart))out.recordedStart=r.recordedStart??null
   if(r.recordedEnd==null||typeof r.recordedEnd==='number'&&Number.isFinite(r.recordedEnd))out.recordedEnd=r.recordedEnd??null
   if(r.ascentMeters==null||(typeof r.ascentMeters==='number'&&Number.isFinite(r.ascentMeters)&&r.ascentMeters>=0))out.ascentMeters=r.ascentMeters??null
+  if(r.speedWindowMs===5000)out.speedWindowMs=5000
   if(r.maxKmh==null||(typeof r.maxKmh==='number'&&Number.isFinite(r.maxKmh)&&r.maxKmh>=0))out.maxKmh=r.maxKmh??null
   return out
  }

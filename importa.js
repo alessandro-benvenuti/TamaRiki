@@ -38,7 +38,22 @@ function newRide(returnTo=null){
      const ride=GPX.prepare(track,index)
      const match=state.rides.find(other=>GPX.duplicate(ride,other))
      if(match){
-      status.textContent='Traccia già importata · '+routeName(match)+' · '+dateLabel(match)
+      const message='Traccia già importata · '+routeName(match)+' · '+dateLabel(match)
+      status.textContent=message
+      if(canRefreshSpeed(match,ride)&&!busy){
+       status.textContent='Aggiorno la velocità…'
+       await commit((api,data)=>{
+        // Rileggi nella transazione: conserva anche le modifiche da altre finestre.
+        const saved=data.rides.find(r=>r.id===match.id)
+        if(saved&&canRefreshSpeed(saved,ride)){
+         api.save({...saved,maxKmh:ride.maxKmh,speedWindowMs:ride.speedWindowMs})
+        }
+       },()=>{})
+       const saved=findRide(match.id)
+       if(alive())status.textContent=saved?.speedWindowMs===ride.speedWindowMs&&saved.maxKmh===ride.maxKmh
+        ?message+' · Max aggiornata a '+formatMaxSpeed(saved.maxKmh)
+        :message+' · Velocità non aggiornata'
+      }
       return
      }
      dialog.close()
@@ -59,12 +74,20 @@ function newRide(returnTo=null){
  }
  dialog.showModal()
 }
+function canRefreshSpeed(saved,ride){
+ return saved.speedWindowMs!==ride.speedWindowMs&&ride.maxKmh!=null&&
+  saved.recordedStart!=null&&saved.recordedStart===ride.recordedStart&&
+  saved.recordedEnd!=null&&saved.recordedEnd===ride.recordedEnd&&GPX.duplicate(ride,saved)
+}
+function formatMaxSpeed(kmh){
+ return kmh.toLocaleString('it-IT',{minimumFractionDigits:1,maximumFractionDigits:1})+' km/h'
+}
 function gpxMetrics(ride){
  const values=[]
  if(ride.ascentMeters!=null)values.push('Salita '+ride.ascentMeters+' m')
  const hours=(Date.parse(ride.end)-Date.parse(ride.start))/3600000
  if(hours>0)values.push('Media '+(ride.estimatedMeters/1000/hours).toLocaleString('it-IT',{maximumFractionDigits:1})+' km/h')
- if(ride.maxKmh!=null)values.push('Max '+ride.maxKmh+' km/h')
+ if(ride.maxKmh!=null)values.push('Max '+formatMaxSpeed(ride.maxKmh)+(ride.speedWindowMs?'':' (istantanea)'))
  return values.join(' · ')
 }
 function gpxForm(ride,existing,returnTo,cancel){
