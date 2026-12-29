@@ -65,7 +65,7 @@ const GPX=(()=>{
   const segments=samples.map(seg=>seg.map(p=>p.coords))
   const start=samples[0][0].time,end=samples.at(-1).at(-1).time
   return {segments,estimatedMeters:Math.round(meters),declaredMeters:null,
-   recordedStart:start,recordedEnd:end===start?null:end,...gpxStats(samples,haversine)}
+   recordedStart:start,recordedEnd:end===start?null:end,speedWindowMs:SPEED_WINDOW_MS,...gpxStats(samples,haversine)}
  }
  function nearest(coords,index){
   let best=Infinity,near

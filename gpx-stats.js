@@ -19,6 +19,50 @@ function hasValidCoords(point) {
   );
 }
 
+const SPEED_WINDOW_MS = 5000;
+
+// Distanza cumulata lungo la traccia, senza tagliare le curve. Per orari
+// irregolari interpoliamo solo la parte di intervallo dentro la finestra.
+// Il massimo ha almeno un estremo su un campione: proviamo entrambi i versi.
+function peakSpeed(segment, metersBetween) {
+  const distances = new Float64Array(segment.length);
+  let peak = null;
+  let start = 0;
+  function scan(first, last, step) {
+    let left = first;
+    for (let right = first; right !== last + step; right += step) {
+      const edge = segment[right].time - step * SPEED_WINDOW_MS;
+      if (step * (edge - segment[first].time) < 0) continue;
+      while (step * (segment[left + step].time - edge) <= 0) left += step;
+      const ratio = (edge - segment[left].time) / (segment[left + step].time - segment[left].time);
+      const base = distances[left] + ratio * (distances[left + step] - distances[left]);
+      const kmh = step * (distances[right] - base) * 3600 / SPEED_WINDOW_MS;
+      if (peak === null || kmh > peak) peak = kmh;
+    }
+  }
+  function finish(end) {
+    if (end <= start || segment[end].time - segment[start].time < SPEED_WINDOW_MS) return;
+    scan(start, end, 1);
+    scan(end, start, -1);
+  }
+  for (let i = 1; i < segment.length; i++) {
+    const a = segment[i - 1], b = segment[i];
+    const dt = isFiniteNumber(a?.time) && isFiniteNumber(b?.time) ? b.time - a.time : 0;
+    // Non inventare velocità attraverso pause, buchi GPS o salti impossibili.
+    if (dt > 0 && dt <= SPEED_WINDOW_MS && hasValidCoords(a) && hasValidCoords(b)) {
+      const meters = metersBetween(a.coords, b.coords);
+      if (isFiniteNumber(meters) && meters >= 0 && meters * 3600 <= MAX_PLAUSIBLE_KMH * dt) {
+        distances[i] = distances[i - 1] + meters;
+        continue;
+      }
+    }
+    finish(i - 1);
+    start = i;
+  }
+  finish(segment.length - 1);
+  return peak;
+}
+
 function gpxStats(segments, metersBetween) {
   if (!Array.isArray(segments)) {
     return { ascentMeters: null, maxKmh: null };
@@ -59,34 +103,16 @@ function gpxStats(segments, metersBetween) {
         }
       }
 
-      if (i > 0 && canMeasureDistance) {
-        const prev = segment[i - 1];
-        if (
-          hasValidCoords(prev) &&
-          hasValidCoords(curr) &&
-          isFiniteNumber(prev.time) &&
-          isFiniteNumber(curr.time)
-        ) {
-          const dtMs = curr.time - prev.time;
-          if (dtMs > 0) {
-            const meters = metersBetween(prev.coords, curr.coords);
-            if (isFiniteNumber(meters) && meters >= 0) {
-              const kmh = (meters * 3600) / dtMs;
-              if (Number.isFinite(kmh) && kmh <= MAX_PLAUSIBLE_KMH) {
-                if (maxSpeedKmh === null || kmh > maxSpeedKmh) {
-                  maxSpeedKmh = kmh;
-                }
-              }
-            }
-          }
-        }
-      }
+    }
+    if (canMeasureDistance) {
+      const peak = peakSpeed(segment, metersBetween);
+      if (peak !== null && (maxSpeedKmh === null || peak > maxSpeedKmh)) maxSpeedKmh = peak;
     }
   }
 
   return {
     ascentMeters: hasValidElePair ? Math.round(totalAscent) : null,
-    maxKmh: maxSpeedKmh !== null ? Math.round(maxSpeedKmh) : null
+    maxKmh: maxSpeedKmh !== null ? Math.round(maxSpeedKmh * 10) / 10 : null
   };
 }
 
